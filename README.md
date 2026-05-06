@@ -1,69 +1,301 @@
-# CodeIgniter 4 Application Starter
+# Web CRUD Daftar Harga Makanan
 
-## What is CodeIgniter?
+Aplikasi web CRUD daftar harga makanan berbasis **CodeIgniter 4** dan **MySQL**.
+Project ini dibuat untuk mengelola data menu makanan, minuman, dan camilan, lengkap dengan **upload foto**, **deskripsi makanan**, **halaman user**, serta **dashboard admin yang dilindungi login**.
 
-CodeIgniter is a PHP full-stack web framework that is light, fast, flexible and secure.
-More information can be found at the [official site](https://codeigniter.com).
+## Fitur Utama
 
-This repository holds a composer-installable app starter.
-It has been built from the
-[development repository](https://github.com/codeigniter4/CodeIgniter4).
+- CRUD data makanan: tambah, lihat, ubah, hapus
+- Upload foto makanan ke folder `public/uploads/makanan`
+- Simpan nama file foto ke database
+- Hapus foto lama saat data di-update atau dihapus
+- Input `deskripsi` makanan
+- Halaman publik untuk user melihat daftar menu
+- Dashboard admin terpisah dan wajib login
+- Tampilan modern dan responsif dengan Bootstrap 5
+- Tabel admin menggunakan DataTables
+- Notifikasi interaktif menggunakan SweetAlert2
+- Format harga Rupiah
+- Badge kategori: `Makanan`, `Minuman`, `Camilan`
 
-More information about the plans for version 4 can be found in [CodeIgniter 4](https://forum.codeigniter.com/forumdisplay.php?fid=28) on the forums.
+## Teknologi
 
-You can read the [user guide](https://codeigniter.com/user_guide/)
-corresponding to the latest version of the framework.
+- PHP 8.2
+- CodeIgniter 4
+- MySQL / MariaDB
+- Bootstrap 5 CDN
+- DataTables
+- SweetAlert2
+- XAMPP
 
-## Installation & updates
+## Struktur Fitur
 
-`composer create-project codeigniter4/appstarter` then `composer update` whenever
-there is a new release of the framework.
+### Halaman User
 
-When updating, check the release notes to see if there are any changes you might need to apply
-to your `app` folder. The affected files can be copied or merged from
-`vendor/codeigniter4/framework/app`.
+Halaman user bersifat publik dan digunakan untuk melihat daftar menu dalam bentuk card.
 
-## Setup
+- URL: `/`
+- Alternatif URL: `/menu`
+- Menampilkan foto, nama makanan, kategori, harga, dan deskripsi
+- Ada filter kategori untuk mempermudah pencarian menu
 
-Copy `env` to `.env` and tailor for your app, specifically the baseURL
-and any database settings.
+### Halaman Admin
 
-## Important Change with index.php
+Halaman admin digunakan untuk mengelola data menu dan hanya bisa diakses setelah login.
 
-`index.php` is no longer in the root of the project! It has been moved inside the *public* folder,
-for better security and separation of components.
+- URL login: `/login`
+- URL dashboard admin: `/admin/makanan`
+- Fitur admin:
+  - tambah menu
+  - edit menu
+  - hapus menu
+  - upload atau ganti foto
+  - isi deskripsi makanan
+  - pencarian cepat dengan DataTables
 
-This means that you should configure your web server to "point" to your project's *public* folder, and
-not to the project root. A better practice would be to configure a virtual host to point there. A poor practice would be to point your web server to the project root and expect to enter *public/...*, as the rest of your logic and the
-framework are exposed.
+## Login Admin
 
-**Please** read the user guide for a better explanation of how CI4 works!
+Credential default admin disimpan di file `.env`:
 
-## Repository Management
+```env
+admin.username = admin
+admin.password = admin123
+```
 
-We use GitHub issues, in our main repository, to track **BUGS** and to track approved **DEVELOPMENT** work packages.
-We use our [forum](http://forum.codeigniter.com) to provide SUPPORT and to discuss
-FEATURE REQUESTS.
+Silakan ubah credential tersebut sebelum dipakai di lingkungan produksi atau presentasi final.
 
-This repository is a "distribution" one, built by our release preparation script.
-Problems with it can be raised on our forum, or as issues in the main repository.
+## Struktur Database
 
-## Server Requirements
+Nama database:
 
-PHP version 8.2 or higher is required, with the following extensions installed:
+```text
+db_harga_makanan
+```
 
-- [intl](http://php.net/manual/en/intl.requirements.php)
-- [mbstring](http://php.net/manual/en/mbstring.installation.php)
+Tabel utama:
 
-> [!WARNING]
-> - The end of life date for PHP 7.4 was November 28, 2022.
-> - The end of life date for PHP 8.0 was November 26, 2023.
-> - The end of life date for PHP 8.1 was December 31, 2025.
-> - If you are still using below PHP 8.2, you should upgrade immediately.
-> - The end of life date for PHP 8.2 will be December 31, 2026.
+```text
+makanan
+```
 
-Additionally, make sure that the following extensions are enabled in your PHP:
+Kolom tabel `makanan`:
 
-- json (enabled by default - don't turn it off)
-- [mysqlnd](http://php.net/manual/en/mysqlnd.install.php) if you plan to use MySQL
-- [libcurl](http://php.net/manual/en/curl.requirements.php) if you plan to use the HTTP\CURLRequest library
+| Kolom | Tipe | Keterangan |
+|---|---|---|
+| id | int, auto increment | Primary key |
+| nama_makanan | varchar | Nama menu |
+| deskripsi | text | Deskripsi makanan |
+| kategori | enum | `Makanan`, `Minuman`, `Camilan` |
+| harga | int | Harga menu |
+| foto | varchar | Nama file foto |
+
+## Migration
+
+Migration yang digunakan:
+
+- [app/Database/Migrations/2026-05-05-153600_CreateMakananTable.php](app/Database/Migrations/2026-05-05-153600_CreateMakananTable.php)
+- [app/Database/Migrations/2026-05-05-155300_AddDeskripsiToMakananTable.php](app/Database/Migrations/2026-05-05-155300_AddDeskripsiToMakananTable.php)
+
+Jalankan migration dengan perintah:
+
+```bash
+php spark migrate
+```
+
+## Konfigurasi Project
+
+File konfigurasi utama:
+
+- [.env](.env)
+- [app/Config/Routes.php](app/Config/Routes.php)
+- [app/Config/Filters.php](app/Config/Filters.php)
+
+Contoh isi `.env` yang dipakai project ini:
+
+```env
+CI_ENVIRONMENT = development
+
+app.baseURL = 'http://localhost/sismul/public/'
+app.indexPage = ''
+
+database.default.hostname = localhost
+database.default.database = db_harga_makanan
+database.default.username = root
+database.default.password =
+database.default.DBDriver = MySQLi
+database.default.DBPrefix =
+database.default.port = 3306
+
+admin.username = admin
+admin.password = admin123
+```
+
+## Cara Menjalankan
+
+### 1. Clone atau buka project
+
+Letakkan project di folder:
+
+```text
+C:\xampp\htdocs\sismul
+```
+
+### 2. Install dependency
+
+```bash
+composer install
+```
+
+### 3. Pastikan extension PHP aktif
+
+Minimal extension berikut harus aktif:
+
+- `intl`
+- `mbstring`
+- `mysqli`
+
+### 4. Buat database
+
+Buat database baru dengan nama:
+
+```sql
+CREATE DATABASE db_harga_makanan;
+```
+
+### 5. Jalankan migration
+
+```bash
+php spark migrate
+```
+
+### 6. Jalankan project
+
+Pakai salah satu cara berikut:
+
+#### Opsi A: lewat Apache XAMPP
+
+Buka:
+
+```text
+http://localhost/sismul/public/
+```
+
+#### Opsi B: lewat built-in server CodeIgniter
+
+```bash
+php spark serve
+```
+
+Lalu buka:
+
+```text
+http://localhost:8080/
+```
+
+## Daftar Route
+
+| Route | Method | Fungsi |
+|---|---|---|
+| `/` | GET | Halaman menu user |
+| `/menu` | GET | Halaman menu user |
+| `/login` | GET, POST | Login admin |
+| `/logout` | GET | Logout admin |
+| `/admin/makanan` | GET | Dashboard admin |
+| `/admin/makanan/create` | GET | Form tambah menu |
+| `/admin/makanan` | POST | Simpan data menu |
+| `/admin/makanan/{id}/edit` | GET | Form edit menu |
+| `/admin/makanan/{id}` | POST | Update data menu |
+| `/admin/makanan/{id}/delete` | POST | Hapus data menu |
+
+## Struktur Folder Penting
+
+```text
+app/
+|-- Config/
+|   |-- Filters.php
+|   `-- Routes.php
+|-- Controllers/
+|   |-- Auth.php
+|   `-- Makanan.php
+|-- Database/
+|   `-- Migrations/
+|-- Filters/
+|   `-- AdminAuthFilter.php
+|-- Models/
+|   `-- MakananModel.php
+`-- Views/
+    |-- auth/
+    |   `-- login.php
+    |-- layouts/
+    |   `-- main.php
+    `-- makanan/
+        |-- form.php
+        |-- index.php
+        `-- menu_user.php
+
+public/
+`-- uploads/
+    `-- makanan/
+```
+
+## File Penting
+
+- [app/Controllers/Auth.php](app/Controllers/Auth.php)
+- [app/Controllers/Makanan.php](app/Controllers/Makanan.php)
+- [app/Models/MakananModel.php](app/Models/MakananModel.php)
+- [app/Views/makanan/menu_user.php](app/Views/makanan/menu_user.php)
+- [app/Views/makanan/index.php](app/Views/makanan/index.php)
+- [app/Views/makanan/form.php](app/Views/makanan/form.php)
+- [app/Views/auth/login.php](app/Views/auth/login.php)
+
+## Upload Foto
+
+Aturan upload foto:
+
+- format file: `jpg`, `jpeg`, `png`
+- maksimal ukuran: `2MB`
+- file disimpan ke folder:
+
+```text
+public/uploads/makanan
+```
+
+## Catatan Penggunaan
+
+- Jika membuka project lewat Apache XAMPP, pastikan `Apache` dan `MySQL` aktif
+- Jika baru mengaktifkan extension `intl`, restart Apache terlebih dahulu
+- Jika halaman admin tidak bisa dibuka, pastikan login dulu melalui `/login`
+- Jika data belum muncul di halaman user, cek isi tabel `makanan` di phpMyAdmin
+
+## Cara Melihat Database
+
+Paling mudah lewat phpMyAdmin:
+
+```text
+http://localhost/phpmyadmin
+```
+
+Lalu pilih database:
+
+```text
+db_harga_makanan
+```
+
+Atau lewat terminal:
+
+```bash
+C:\xampp\mysql\bin\mysql.exe -u root -D db_harga_makanan
+```
+
+Lalu jalankan:
+
+```sql
+SHOW TABLES;
+DESCRIBE makanan;
+SELECT * FROM makanan;
+```
+
+## Pengembang
+
+Project ini dibuat sebagai aplikasi manajemen daftar harga makanan berbasis web dengan CodeIgniter 4.
+
